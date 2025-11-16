@@ -5,12 +5,75 @@ interface TherapyProps {
   onNavigate: (page: string) => void;
 }
 
+const THERAPIST_RESPONSES = [
+  {
+    keywords: ['anxiety', 'anxious', 'nervous', 'worried', 'stress', 'stressed'],
+    responses: [
+      "I understand you are feeling anxious. That is a valid emotion. Let us explore what is triggering these feelings. Would grounding techniques like the 5-4-3-2-1 method help you right now? Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste.",
+      "Anxiety can feel overwhelming, but remember that it is temporary. Your body may feel tense, but you have the strength to work through this. Would you like to try some breathing exercises together?",
+      "It is completely normal to feel anxious. Many people experience this. Let us focus on what you can control right now. What is one small thing you could do today to help yourself feel a bit better?"
+    ]
+  },
+  {
+    keywords: ['depression', 'depressed', 'sad', 'hopeless', 'empty', 'numb'],
+    responses: [
+      "I hear that you are feeling down. Depression can make everything feel heavy and meaningless, but these feelings can change with time and support. You reached out today, which shows courage. What is one small activity that usually brings you even a tiny bit of joy?",
+      "Sadness is a natural emotion, and it is okay to feel it. But if these feelings persist, please consider talking to a professional counselor who can provide deeper support. In the meantime, know that you are not alone.",
+      "Depression often whispers that you don't matter, but that is not true. You deserve compassion, especially from yourself. Even small acts of self-care like drinking water or stepping outside can help."
+    ]
+  },
+  {
+    keywords: ['sleep', 'insomnia', 'tired', 'exhausted', 'fatigue'],
+    responses: [
+      "Sleep issues can significantly impact your mental health. Let us explore some sleep hygiene tips: consistent bedtime, limiting screens 30 minutes before sleep, and creating a calm environment. What challenges do you face with sleep?",
+      "I understand exhaustion deeply affects your well-being. Your body is signaling a need for rest. Have you considered a relaxation routine before bed, such as journaling or gentle stretching?",
+      "When sleep is difficult, be patient with yourself. Anxiety about not sleeping often makes it worse. Try focusing on rest rather than sleep. Even quiet relaxation is beneficial for your body and mind."
+    ]
+  },
+  {
+    keywords: ['relationship', 'lonely', 'alone', 'isolated', 'friend', 'family'],
+    responses: [
+      "Relationships and connections are vital to our well-being. It sounds like you are feeling disconnected. Reaching out to even one person you trust can make a difference. Is there someone you could talk to today?",
+      "Loneliness is painful, but it is also an opportunity to practice self-compassion. Consider engaging in activities you enjoy or joining communities with shared interests. Connection does not always have to come from one person.",
+      "Social isolation can worsen anxiety and depression. Even small interactions, like a brief phone call or message to someone you care about, can help. You are worthy of connection and support."
+    ]
+  },
+  {
+    keywords: ['help', 'emergency', 'crisis', 'hurt', 'harm', 'suicide'],
+    responses: [
+      "I am glad you reached out. If you are in immediate crisis, please contact emergency services or the National Suicide Prevention Lifeline at 988. Your life has value, and there are trained professionals ready to help you right now.",
+      "What you are feeling right now is temporary, even though it might not feel that way. You deserve professional support. Please reach out to a crisis hotline, emergency room, or counselor. You are not alone.",
+      "Your safety is the most important thing. If you are having thoughts of harming yourself, please tell someone immediately. Contact 988 (US Suicide & Crisis Lifeline) or go to your nearest emergency room. You matter."
+    ]
+  }
+];
+
+const DEFAULT_RESPONSES = [
+  "Thank you for sharing that. It takes courage to open up. How does that make you feel?",
+  "I am listening. Can you tell me more about what you are experiencing?",
+  "That sounds challenging. What has helped you cope with similar feelings in the past?",
+  "I appreciate your honesty. Remember, you are not alone in this journey. What support would be most helpful for you right now?",
+  "Your feelings are valid and important. Let us explore this together. What would be a first step toward feeling better?"
+];
+
+function generateTherapistResponse(userMessage: string): string {
+  const lowerMessage = userMessage.toLowerCase();
+
+  for (const group of THERAPIST_RESPONSES) {
+    if (group.keywords.some(keyword => lowerMessage.includes(keyword))) {
+      return group.responses[Math.floor(Math.random() * group.responses.length)];
+    }
+  }
+
+  return DEFAULT_RESPONSES[Math.floor(Math.random() * DEFAULT_RESPONSES.length)];
+}
+
 export default function Therapy({ onNavigate }: TherapyProps) {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([
     {
       type: 'ai',
-      content: "Hello! I'm your AI therapist. I'm here to provide support and guidance. How are you feeling today?",
+      content: "Hello! I am your AI therapist companion. I am here to listen and support you with empathy and care. How are you feeling today? Please share what is on your mind.",
       time: '10:30 AM',
     },
   ]);
@@ -21,14 +84,16 @@ export default function Therapy({ onNavigate }: TherapyProps) {
         ...messages,
         { type: 'user', content: message, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
       ]);
+      const userMsg = message;
       setMessage('');
 
       setTimeout(() => {
+        const response = generateTherapistResponse(userMsg);
         setMessages((prev) => [
           ...prev,
           {
             type: 'ai',
-            content: "Thank you for sharing. I'm here to listen and support you. Would you like to explore some coping strategies or talk more about what's on your mind?",
+            content: response,
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
